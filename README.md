@@ -65,10 +65,24 @@ custom-autograd-engine/
 ├── computational_graph.svg
 └── README.md
 ```
+## Computational Graph Visualization
 
-## Computational Graph
+### Before Backpropagation
 
-![Computational Graph](computational_graph.svg)
+All gradients are initialized to zero during the forward pass.
+
+![Before Backpropagation](beforeBackpropagation.svg)
+
+### After Backpropagation
+
+The custom autograd engine computes gradients using
+reverse-mode automatic differentiation and the chain rule.
+
+![After
+Backpropagation](afterBackpropagation.svg)
+
+This demonstrates automatic gradient propagation
+through the computational graph.
 
 The computational graph represents mathematical operations, dependencies, numerical values and gradients.
 

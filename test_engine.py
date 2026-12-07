@@ -13,8 +13,12 @@ x2w2 = x2*w2;x2w2.label = 'x2w2'
 x1w1x2w2 = x1w1 + x2w2 ; x1w1x2w2.label = 'x1w1x2w2'
 n = x1w1x2w2 + b ; n.label = 'n'
 o = n.tanh();o.label = 'o'
+draw_dot(o).render("beforeBackpropagation", view=True)
 o.backward()
-draw_dot(o).render("neuron_graph", view=True)
+draw_dot(o).render("afterBackpropagation", view=True)
+
+#With tanh implemented manually
+
 x1 = Value(2.0,label = 'x1')
 x2 = Value(0.0,label = 'x2')
 w1 = Value(-3.0,label = 'w1')
@@ -29,4 +33,4 @@ e = (2*n).exp()
 o = (e-1)/(e+1)
 o.label = 'o'
 o.backward()
-draw_dot(o).render("neuron_graph_tanh", view=True)
+draw_dot(o).render("graph_after_tanh", view=True)
