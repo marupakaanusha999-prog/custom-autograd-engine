@@ -1,5 +1,6 @@
 import math
 from engine import Value
+from nn import MLP
 #single gradient check
 def numer_gradi(f,x,h = 0.00001):  
     return (f(x+h)-f(x-h))/(2*h)
@@ -17,7 +18,7 @@ print("automatic_gradient : ",automatic)
 print("Absolute_error : ",error)
 assert error < 1e-6
 print("gradient passed")
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # multiple-variable gradient check
 
 def numer_gradi_x(f,x,y =3.0, h = 0.00001):  
@@ -45,7 +46,7 @@ print("automatic_gradienty : ",automatic_y)
 print("Absolute_errory : ",error_y)
 assert error_x < 1e-6 and error_y < 1e-6
 print("gradient passed")
-
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # generalized gradient check
 
 def numer_gradi(f,nin,h = 0.00001):
@@ -78,7 +79,7 @@ for i in range(len(val)):
     print("Absolute_error : ",error)
     assert error < 1e-6
 print("gradient passed")
-
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #tanh verification
 
 def numer_gradi(f,x,h = 0.00001):  
@@ -105,7 +106,7 @@ for i in range(len(val)):
     print("Absolute_error : ",error)
     assert error < 1e-6
 print("gradient passed")
-
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #Exponential verification
 
 def numer_gradi(f,x,h = 0.00001):  
@@ -132,7 +133,7 @@ for i in range(len(val)):
     print("Absolute_error : ",error)
     assert error < 1e-6
 print("gradient passed")
-
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #RELU verification
 
 def numer_gradi(f,x,h = 0.00001):  
@@ -167,7 +168,7 @@ for i in range(len(val)):
     print("-------------------------")
 
 print("All gradient checks passed")
-
+#------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Individual Neuron Verification
 
 #math-gard
@@ -215,3 +216,102 @@ assert  abs(w1_a-num[0]) < 1e-6
 assert  abs(w2_a-num[1]) < 1e-6
 assert  abs(b_a-num[2]) < 1e-6
 print("All gradient checks passed")
+#------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# 41 parameter verification
+
+x = [2.0, 3.0, -1.0]
+j = MLP(3,[4,4,1])
+j(x)
+d = j.parameters()
+print("PARAMETERS")
+print(d)
+print("\n")
+print("no. of parameters:",len(d))
+l = []
+for i in range(len(d)):
+    l.append(d[i].data)
+print("parameter Values: ",l)
+n = MLP(3,[4,4,1])
+xs = [[2.0,3.0,-1.0],
+     [3.0,-1.0,0.5],
+     [0.5,1.0,1.0],
+     [1.0,1.0,-1.0]]
+ys = [1.0,-1.0,-1.0,1.0]
+ypred = [n(x) for x in xs]
+ypred
+loss = sum((yout - ygt)**2 for ygt,yout in zip(ys,ypred))
+loss
+for ygt,yout in zip(ys,ypred):
+    loss = ((yout - ygt)**2)
+    print(loss)
+
+print("Total extracted values: ",len(l))
+
+# Forward propagation
+ypred = [j(x) for x in xs]
+
+# Calculate total loss
+loss = sum((yout - ygt)**2 for ygt, yout in zip(ys, ypred))
+
+# Reset gradients
+for p in j.parameters():
+    p.grad = 0.0
+
+# Backward propagation
+loss.backward()
+
+# Extract automatic gradients
+auto_grad = []
+
+for p in j.parameters():
+    auto_grad.append(p.grad)
+
+print("Total loss:", loss.data)
+print("Automatic gradients:", auto_grad)
+print("Total automatic gradients:", len(auto_grad))
+
+assert len(auto_grad) == 41
+
+
+def f():
+    ypred = [j(x) for x in xs]
+    loss = sum((yout - ygt)**2 for ygt, yout in zip(ys, ypred))
+    return loss.data
+#NUmerical gradient check
+h = 0.00001
+errors = []
+for i in range(len(d)):
+    # Save original parameter
+    original = d[i].data
+    
+    # Positive perturbation
+    d[i].data = original + h
+    loss_pos = f()
+    
+    # Negative perturbation
+    d[i].data = original - h
+    loss_neg = f()
+    
+    # Restore original parameter
+    d[i].data = original
+    
+    # Calculate numerical gradient
+    numer = (loss_pos - loss_neg) / (2*h)
+    
+    # Compare gradients
+    error = abs(numer - auto_grad[i])
+    errors.append(error)
+    print("Original parameter:", original)
+    print("Positive loss:", loss_pos)
+    print("Negative loss:", loss_neg)
+    print("Numerical gradient:", numer)
+    print("Automatic gradient:", auto_grad[i])
+    print("Absolute error:", error)
+    
+    assert error < 1e-6
+    print("Gradient passed")
+print("\n========== FINAL RESULTS ==========")
+print("Total parameters verified:", len(errors))
+print("Maximum absolute error:", max(errors))
+print("Mean absolute error:", sum(errors) / len(errors))
+print("All 41 gradients passed successfully!")
