@@ -167,3 +167,51 @@ for i in range(len(val)):
     print("-------------------------")
 
 print("All gradient checks passed")
+
+# Individual Neuron Verification
+
+#math-gard
+def numer_gradi(f,nin,h = 0.00001):
+    gradient = []
+    for i in range(len(nin)):
+        pos = nin.copy()
+        negi = nin.copy()
+        pos[i]+=h
+        negi[i]-=h
+        g = (f(*pos)-f(*negi))/(2*h)
+        gradient.append(g)
+            
+    return gradient
+def f(w1,w2,b ,x1 = 2.0,x2 = -1.0):
+    n =  (x1*w1) + (x2*w2) + b
+    return math.tanh(n)
+val = [0.5,0.8,0.2]
+num = numer_gradi(f,val)
+#auto-gard
+w1 = Value(0.5)
+w2 = Value(0.8)
+b = Value(0.2)
+x1 = 2.0
+x2 = -1.0
+o = x1*w1+x2*w2 + b
+n = o.tanh()
+n.backward()
+w1_a = w1.grad
+w2_a = w2.grad
+b_a = b.grad
+
+
+print("Neuron output:", f(*val))
+print("Parameter: w1")
+print("Numerical Grad:", num[0])
+print("Auto_grad:",w1_a)
+print("Parameter: w2")
+print("Numerical Grad:", num[1])
+print("Auto_grad:",w2_a)
+print("Parameter: b")
+print("Numerical Grad:", num[2])
+print("Auto_grad:",b_a)
+assert  abs(w1_a-num[0]) < 1e-6
+assert  abs(w2_a-num[1]) < 1e-6
+assert  abs(b_a-num[2]) < 1e-6
+print("All gradient checks passed")
