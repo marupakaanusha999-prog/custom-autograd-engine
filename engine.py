@@ -90,3 +90,12 @@ class Value:
         self.grad = 1.0
         for node in reversed(topo):
             node._backward()
+            
+    def reLU(self):
+        x = self.data
+        out = Value(x if x>0 else 0,(self,),'ReLU')
+        
+        def _backward():
+            self.grad += (out.data>0)*out.grad
+        out._backward = _backward
+        return out

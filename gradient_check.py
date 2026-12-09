@@ -132,3 +132,38 @@ for i in range(len(val)):
     print("Absolute_error : ",error)
     assert error < 1e-6
 print("gradient passed")
+
+#RELU verification
+
+def numer_gradi(f,x,h = 0.00001):  
+    return (f(x+h)-f(x-h))/(2*h)
+def f(x):
+    return max(0,x)
+val = [-2,-1,0,1,2]
+numer_l=[]
+for i in range(len(val)):
+    numer = numer_gradi(f,val[i])
+    numer_l.append(numer)
+autox = []
+for i in val:
+    x = Value(i)
+    k = x.reLU()
+    k.backward()
+    automatic = x.grad
+    autox.append(automatic)
+for i in range(len(val)):
+    error = abs(numer_l[i] - autox[i])
+    print("numerical_gradient : ",numer_l[i])
+    print("automatic_gradient : ",autox[i])
+    print("Absolute_error : ",error)
+    if val[i] == 0:
+        assert abs(numer_l[i] - 0.5) < 1e-6
+        assert abs(autox[i]) < 1e-6
+        print("Expected difference: ReLU is not differentiable at zero")
+    else:
+        assert error < 1e-6
+        print("Gradient passed")
+
+    print("-------------------------")
+
+print("All gradient checks passed")
