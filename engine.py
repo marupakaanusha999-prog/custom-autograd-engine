@@ -28,18 +28,34 @@ class Value:
         
     def __neg__(self):
         return self*(-1)
+    def __truediv__(self,other):
+        return self * other**-1 
+        
+    def __pow__(self, other):
+        is_variable = isinstance(other, Value)
+        other = other if is_variable else Value(other)
 
-        
-    def __pow__(self,other):
-        other = other if isinstance(other,Value) else Value(other)
-        out = Value(self.data**other.data,(self,other),'**')
-        
+        if is_variable and self.data <= 0:
+            raise ValueError("Variable exponent requires a positive base")
+
+        out = Value(self.data**other.data, (self, other), '**')
+
         def _backward():
-            self.grad += (other.data)*(self.data**(other.data-1))*out.grad
+            if other.data != 0:
+                self.grad += (
+                    other.data *
+                    self.data**(other.data - 1)
+                ) * out.grad
+
+            if is_variable:
+                other.grad += (
+                    math.log(self.data) * out.data
+                ) * out.grad
+
         out._backward = _backward
         return out
-    def __truediv__(self,other):
-        return self * other**-1
+        def __truediv__(self,other):
+            return self * other**-1
         
     def __mul__(self,other):
         other = other if isinstance(other,Value) else Value(other)
