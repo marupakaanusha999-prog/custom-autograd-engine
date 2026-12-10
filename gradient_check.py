@@ -315,3 +315,152 @@ print("Total parameters verified:", len(errors))
 print("Maximum absolute error:", max(errors))
 print("Mean absolute error:", sum(errors) / len(errors))
 print("All 41 gradients passed successfully!")
+#-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+#Reusable gradient checking framework
+
+# 1.auto_gard function
+def auto_gradients(f,parameters):
+    out = f()
+    for p in parameters:
+        p.grad = 0.0
+    out.backward()
+    gradients = []
+    for p in parameters:
+        gradients.append(p.grad)
+    return gradients
+#test-case 1
+x = Value(2.0)
+def f():
+    return x**2
+gradients = auto_gradients(f,[x])
+print(gradients)
+#test-case 2
+w1 = Value(0.5)
+w2 = Value(0.8)
+b = Value(0.2)
+x1 = 2.0
+x2 = -1.0
+def f():
+    n = x1*w1 + x2*w2 + b
+    return n.tanh()
+gradients = auto_gradients(f, [w1, w2, b])
+print(gradients)
+#test-case 3
+def f():
+    ypred = [j(x) for x in xs]
+    loss = sum((yout-ygt)**2 for ygt, yout in zip(ys, ypred))
+    return loss
+
+gradients = auto_gradients(f, j.parameters())
+
+print("Automatic gradients:", gradients)
+print("Total gradients:", len(gradients))
+
+# 2.NUmerical gradient function
+def numerical_gradients(f,parameters,h = 0.00001):
+    gradient = []
+    for p in parameters:
+        original = p.data
+        # Positive perturbation
+        p.data = original + h
+        pos = f().data
+        # Negative perturbation
+        p.data = original - h
+        neg = f().data
+        # Restore original parameter
+        p.data = original
+        # Calculate numerical gradient
+        g = (pos - neg) / (2*h)
+        gradient.append(g)
+    return gradient
+#test-case 1
+x = Value(3.0)
+
+def f():
+    return x**2
+
+numer = numerical_gradients(f, [x])
+print(numer)
+#test-case 2
+w1 = Value(0.5)
+w2 = Value(0.8)
+b = Value(0.2)
+x1 = 2.0
+x2 = -1.0
+def f():
+    n = x1*w1 + x2*w2 + b
+    return n.tanh()
+numer = numerical_gradients(f, [w1, w2, b])
+print(numer)
+#test-case 3
+def f():
+    ypred = [j(x) for x in xs]
+    loss = sum((yout-ygt)**2 for ygt, yout in zip(ys, ypred))
+    return loss
+
+numer = numerical_gradients(f, j.parameters())
+
+print("Numerical gradients:", numer)
+print("Total numerical gradients:", len(numer))
+
+# 3. Gradient check function
+def gradient_check(f,parameters,h= 0.00001,tolerence = 1e-6):
+    gradient_a = auto_gradients(f, parameters)
+    gradient_n = numerical_gradients(f, parameters, h)
+    
+    errors = []
+    passed = 0
+    failed = 0
+
+    # Compare gradients
+    for i in range(len(parameters)):
+
+        error = abs(gradient_n[i] - gradient_a[i])
+        errors.append(error)
+
+        if error <= tolerence:
+            passed += 1
+        else:
+            failed += 1
+            print("Failed parameter:", i + 1)
+            print("Numerical gradient:", gradient_n[i])
+            print("Automatic gradient:", gradient_a[i])
+            print("Absolute error:", error)
+
+    # Calculate statistics
+    max_error = max(errors)
+    mean_error = sum(errors) / len(errors)
+
+    # Generate report
+    print("========== GRADIENT CHECK REPORT ==========")
+    print("Total parameters:", len(parameters))
+    print("Passed:", passed)
+    print("Failed:", failed)
+    print("Maximum absolute error:", max_error)
+    print("Mean absolute error:", mean_error)
+    print("Tolerance:", tolerence)
+    print("Status:", "PASSED" if failed == 0 else "FAILED")
+    print("===========================================")
+
+    return failed == 0
+#test-case 1
+x = Value(3.0)
+def f():
+    return x**2
+gradient_check(f, [x])
+#test-case 2
+w1 = Value(0.5)
+w2 = Value(0.8)
+b = Value(0.2)
+x1 = 2.0
+x2 = -1.0
+def f():
+    n = x1*w1 + x2*w2 + b
+    return n.tanh()
+gradient_check(f, [w1, w2, b])
+#test-case 3
+def f():
+    ypred = [j(x) for x in xs]
+    loss = sum((yout-ygt)**2 for ygt, yout in zip(ys, ypred))
+    return loss
+gradient_check(f, j.parameters())
