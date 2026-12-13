@@ -1,92 +1,196 @@
 # Custom Autograd Engine & Neural Network Framework
 
-![Python](https://img.shields.io/badge/Python-3.x-blue)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Deep Learning](https://img.shields.io/badge/Domain-Deep%20Learning-green)
+A lightweight scalar automatic differentiation engine and
+neural network framework implemented from scratch in Python.
 
-A lightweight scalar automatic differentiation engine and neural network framework implemented from scratch in Python.
+This project explores the internal mechanisms of deep learning
+frameworks by implementing computational graphs, reverse-mode
+automatic differentiation, backpropagation, neural network
+training, numerical gradient verification and performance
+benchmarking.
 
-This project explores the internal mechanisms of deep learning frameworks such as PyTorch by implementing computational graphs, automatic differentiation, backpropagation and neural network training without relying on external deep learning frameworks for training.
+Part of my **90 Days of AI Research Engineering Journey**.
 
-Part of my **90 Days of AI Research Engineering** journey.
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![Tests](https://img.shields.io/badge/Unit_Tests-24-blue)
+![Status](https://img.shields.io/badge/Status-Active_Development-orange)
 
-## Objectives
+---
+
+## 1. Project Objectives
 
 - Understand the mathematical foundations of deep learning.
 - Implement automatic differentiation from scratch.
+- Build neural networks without external deep learning frameworks.
 - Understand computational graphs and gradient propagation.
-- Build neural networks without prebuilt deep learning layers.
-- Verify gradient correctness against established frameworks.
-- Develop research engineering and software engineering skills.
+- Validate analytical gradients using numerical differentiation.
+- Investigate numerical stability and edge cases.
+- Benchmark computational performance.
+- Develop AI research engineering skills.
 
-## Implemented Features
+---
+
+## 2. Implemented Features
 
 ### Automatic Differentiation Engine
 
 - Custom scalar Value class
 - Operator overloading
 - Addition, subtraction, multiplication and division
-- Power and exponential operations
-- Tanh activation
+- Constant and variable exponentiation
+- Exponential operations
+- Numerically stable Tanh activation
+- ReLU activation
 - Computational dependency tracking
-- Gradient accumulation
 - Topological sorting
 - Reverse-mode automatic differentiation
-- Automatic backpropagation
-
-### Computational Graph Visualization
-
-- Recursive graph traversal
-- Operation and value nodes
-- Forward computation visualization
-- Gradient visualization using Graphviz
+- Gradient accumulation
+- Repeated backward propagation handling
+- Numerical edge-case handling
 
 ### Neural Network Framework
 
 - Neuron class
 - Layer class
-- Multilayer perceptron (MLP)
+- Multilayer Perceptron (MLP)
 - Random weight and bias initialization
-- Parameter management
+- Trainable parameter management
 - Forward propagation
+- Backward propagation
 - Sum of squared errors loss
 - Gradient descent optimization
 
-## Project Architecture
+### Gradient Verification
+
+- Central finite difference approximation
+- Automatic gradient extraction
+- Numerical gradient calculation
+- Single-variable gradient verification
+- Multi-variable gradient verification
+- Neuron-level gradient verification
+- Full MLP parameter verification
+- Configurable numerical tolerance
+
+### Software Testing
+
+- Automated unit testing
+- Arithmetic operation verification
+- Activation function verification
+- Shared computational graph testing
+- Gradient accumulation testing
+- Repeated backward propagation testing
+- Numerical stability testing
+- Invalid input and edge-case testing
+
+### Performance Benchmarking
+
+- Forward propagation execution time
+- Backward propagation execution time
+- Complete training execution time
+- Average operation latency
+- Computational throughput
+- Training loss reduction
+
+---
+
+## 3. Project Architecture
 
 ```text
 custom-autograd-engine/
+│
 ├── engine.py
+├── nn.py
 ├── visualization.py
 ├── test_engine.py
+├── test_autogard.py
+├── gradient_check.py
 ├── compare_pytorch.py
-├── nn.py
+├── benchmark.py
 ├── train.py
+│
 ├── computational_graph.svg
+├── beforeBackpropagation.svg
+├── afterBackpropagation.svg
+├── graph_after_tanh.svg
+├── neuron_graph.svg
+├── neuron_graph_tanh.svg
+├── mlp_graph.svg
+├── mlp_loss_graph.svg
+│
+├── .gitignore
 └── README.md
 ```
-## Computational Graph Visualization
+
+| File | Description |
+|---|---|
+| engine.py | Core automatic differentiation engine |
+| nn.py | Neuron, Layer and MLP implementations |
+| visualization.py | Computational graph visualization |
+| gradient_check.py | Numerical gradient verification |
+| test_autogard.py | Automated unit tests |
+| test_engine.py | Engine verification experiments |
+| compare_pytorch.py | Reference gradient comparison |
+| benchmark.py | Performance benchmarking |
+| train.py | Neural network training |
+
+---
+
+## 4. Automatic Differentiation Example
+
+```python
+from engine import Value
+
+a = Value(2.0)
+b = Value(-3.0)
+c = Value(10.0)
+
+e = a * b
+d = e + c
+L = d * 2
+
+L.backward()
+
+print("Output:", L.data)
+print("Gradient of a:", a.grad)
+print("Gradient of b:", b.grad)
+print("Gradient of c:", c.grad)
+```
+
+### Expected Output
+
+```text
+Output: 8.0
+Gradient of a: -6.0
+Gradient of b: 4.0
+Gradient of c: 2.0
+```
+
+---
+
+## 5. Computational Graph Visualization
+
+The engine uses Graphviz to visualize mathematical operations,
+computational dependencies, numerical values and gradients.
 
 ### Before Backpropagation
-
-All gradients are initialized to zero during the forward pass.
 
 ![Before Backpropagation](beforeBackpropagation.svg)
 
 ### After Backpropagation
 
-The custom autograd engine computes gradients using
-reverse-mode automatic differentiation and the chain rule.
+![After Backpropagation](afterBackpropagation.svg)
 
-![After
-Backpropagation](afterBackpropagation.svg)
+### Neuron Computational Graph
 
-This demonstrates automatic gradient propagation
-through the computational graph.
+![Neuron Graph](neuron_graph_tanh.svg)
 
-The computational graph represents mathematical operations, dependencies, numerical values and gradients.
+### MLP Computational Graph
 
-## Neural Network Architecture
+![MLP Graph](mlp_graph.svg)
+
+---
+
+## 6. Neural Network Architecture
 
 ```text
 Input Layer (3)
@@ -104,36 +208,172 @@ Output Layer (1)
 | Hidden layers | 2 |
 | Hidden neurons | 4, 4 |
 | Output neurons | 1 |
-| Trainable parameters | 41 |
 | Activation | Tanh |
-| Loss | Sum of squared errors |
+| Loss function | Sum of squared errors |
 | Optimizer | Gradient descent |
-| Learning rate | 0.01 |
+| Benchmark learning rate | 0.05 |
 | Training iterations | 100 |
 
-## Experimental Results
+### Parameter Distribution
 
-The custom neural network was trained on a small dataset containing four samples.
+| Layer | Weights | Biases | Total |
+|---|---:|---:|---:|
+| Layer 1 | 12 | 4 | 16 |
+| Layer 2 | 16 | 4 | 20 |
+| Layer 3 | 4 | 1 | 5 |
+| Total | 32 | 9 | 41 |
+
+---
+
+## 7. Numerical Gradient Verification
+
+Analytical gradients computed by the custom autograd engine
+are compared against numerical gradients calculated using
+central finite differences.
+
+### Numerical Gradient Formula
+
+```math
+f'(x) \approx \frac{f(x+h)-f(x-h)}{2h}
+```
+
+### Verification Configuration
+
+| Parameter | Value |
+|---|---|
+| Step size (h) | 1e-5 |
+| Error tolerance | 1e-6 |
+| MLP parameters | 41 |
+| Verified gradients | 41/41 |
+
+### Experimental Results
+
+| Metric | Result |
+|---|---|
+| Maximum absolute error | 1.3915e-10 |
+| Mean absolute error | 4.3112e-11 |
+| Gradient verification | PASSED |
+
+These results demonstrate agreement between automatic
+differentiation and numerical gradient approximation for
+the tested model and inputs.
+
+---
+
+## 8. Automated Unit Testing
+
+The engine includes 24 automated unit tests covering arithmetic,
+gradient correctness, activation functions and edge cases.
+
+### Test Coverage Areas
+
+- Addition and multiplication
+- Subtraction and division
+- Power operations
+- Variable exponentiation
+- Tanh activation
+- Exponential function
+- ReLU activation
+- Shared graph gradient accumulation
+- Repeated variable usage
+- Repeated backward propagation
+- Division by zero
+- Invalid exponentiation
+- Numerical stability
+- Full MLP gradient verification
+
+Run the test suite using:
+
+```bash
+python -m unittest test_autogard -v
+```
+
+---
+
+## 9. Performance Benchmarking
+
+Performance experiments measure the execution time of the
+custom scalar automatic differentiation engine on a CPU.
+
+### Forward Propagation
 
 | Metric | Result |
 |---|---:|
-| Initial loss | 5.347911 |
-| Loss at iteration 99 | 0.068778 |
-| Loss reduction | 98.71% |
-| Training classification accuracy | 100% |
+| Parameters | 41 |
+| Iterations | 1,000 |
+| Total execution time | 0.264832 s |
+| Average execution time | 0.264832 ms |
+| Forward passes per second | 3,775.98 |
 
-### Final Predictions
+### Backward Propagation
 
-| Target | Prediction |
-|---:|---:|
-| 1.0 | 0.8633 |
-| -1.0 | -0.8469 |
-| -1.0 | -0.8977 |
-| 1.0 | 0.8773 |
+| Metric | Result |
+|---|---:|
+| Parameters | 41 |
+| Iterations | 1,000 |
+| Total execution time | 0.247763 s |
+| Average execution time | 0.247763 ms |
+| Backward passes per second | 4,036.11 |
 
-The experiment demonstrates successful gradient propagation and parameter optimization using the custom autograd engine.
+### Training Performance
 
-## Installation
+| Metric | Result |
+|---|---:|
+| Training samples | 4 |
+| Trainable parameters | 41 |
+| Training iterations | 100 |
+| Learning rate | 0.05 |
+| Random seed | 42 |
+| Total training time | 0.441146 s |
+| Average iteration time | 4.411461 ms |
+| Training iterations per second | 226.68 |
+
+### Performance Summary
+
+| Operation | Average Latency |
+|---|---:|
+| Forward propagation | 0.264832 ms |
+| Backward propagation | 0.247763 ms |
+| Complete training iteration | 4.411461 ms |
+
+Each training iteration includes processing all four samples,
+loss calculation, gradient resetting, backpropagation and
+parameter updates.
+
+These measurements represent individual experimental runs.
+Performance may vary depending on hardware, system load and
+Python runtime conditions.
+
+---
+
+## 10. Training Experimental Results
+
+The custom neural network was trained on a four-sample dataset
+using gradient descent.
+
+| Metric | Result |
+|---|---:|
+| Initial loss | 5.230518 |
+| Final loss | 0.011434 |
+| Loss reduction | 99.7814% |
+| Training iterations | 100 |
+
+### Loss Reduction
+
+```text
+Initial Loss : 5.230518
+Final Loss   : 0.011434
+Improvement  : 99.7814%
+```
+
+These results demonstrate successful gradient propagation
+and parameter optimization on the training dataset.
+
+Generalization to unseen data has not been evaluated.
+
+---
+
+## 11. Installation
 
 Clone the repository:
 
@@ -142,94 +382,155 @@ git clone https://github.com/marupakaanusha999-prog/custom-autograd-engine.git
 cd custom-autograd-engine
 ```
 
-Install the visualization dependency:
+Install Graphviz for visualization:
 
 ```bash
-pip install graphviz
+python -m pip install graphviz
 ```
 
-Install PyTorch if running the gradient comparison:
+Install PyTorch for reference comparison experiments:
 
 ```bash
-pip install torch
+python -m pip install torch
 ```
 
 Graph visualization also requires the Graphviz system application.
 
-## Usage
+The core autograd engine and neural network implementation
+do not require PyTorch.
 
-Run the computational graph example:
+---
+
+## 12. Usage
+
+### Run Engine Verification
 
 ```bash
 python test_engine.py
 ```
 
-Run the PyTorch comparison:
-
-```bash
-python compare_pytorch.py
-```
-
-Train the neural network:
+### Train the Neural Network
 
 ```bash
 python train.py
 ```
 
-## Development Journey
+### Run Numerical Gradient Verification
 
-| Day | Milestone |
-|---|---|
-| Day 1 | Custom Value class and arithmetic operations |
-| Day 2 | Computational graph visualization |
-| Day 3 | Topological sorting and automatic backpropagation |
-| Day 4 | Neuron implementation and gradient comparison experiments |
-| Day 5 | Multilayer perceptron and successful neural network training |
+```bash
+python gradient_check.py
+```
 
-## Future Improvements
+### Run Automated Unit Tests
 
-- [ ] Numerical gradient checking
-- [ ] Automated unit tests
-- [ ] Additional activation functions
-- [ ] Gradient resetting utilities
+```bash
+python -m unittest test_autogard -v
+```
+
+### Run Performance Benchmarks
+
+```bash
+python benchmark.py
+```
+
+### Run Reference PyTorch Comparison
+
+```bash
+python compare_pytorch.py
+```
+
+---
+
+## 13. Development Roadmap
+
+- [x] Scalar Value class
+- [x] Arithmetic operator overloading
+- [x] Computational graph visualization
+- [x] Reverse-mode automatic differentiation
+- [x] Topological sorting
+- [x] Gradient accumulation
+- [x] Neuron implementation
+- [x] Layer implementation
+- [x] Multilayer perceptron
+- [x] Neural network training
+- [x] Numerical gradient verification
+- [x] Full MLP gradient verification
+- [x] Automated unit testing
+- [x] Numerically stable activation functions
+- [x] Repeated backward propagation handling
+- [x] Forward propagation benchmarking
+- [x] Backward propagation benchmarking
+- [x] Training performance benchmarking
+- [ ] Identical parameter transfer to PyTorch
+- [ ] Full MLP prediction comparison with PyTorch
+- [ ] Full MLP gradient comparison with PyTorch
+- [ ] PyTorch performance benchmarking
+- [ ] Multiple-trial performance analysis
+- [ ] Training loss visualization
 - [ ] Momentum optimizer
 - [ ] Adam optimizer
-- [ ] Training loss visualization
-- [ ] Performance benchmarking
-- [ ] Extended PyTorch gradient verification
-- [ ] Evaluation on larger datasets
 - [ ] Tensor-based automatic differentiation
 
-## Limitations
+---
 
-- Currently supports scalar operations.
+## 14. Limitations
+
+- Currently supports scalar operations rather than tensors.
+- Python object creation introduces computational overhead.
 - Does not support GPU acceleration.
-- Training results are based on a small four-sample dataset.
-- Performance on unseen data has not been evaluated.
-- Comprehensive gradient correctness tests are still in development.
-- Experimental results may vary depending on random initialization.
+- Does not support vectorized or parallel computation.
+- Training experiments use a small four-sample dataset.
+- Generalization performance has not been evaluated.
+- Full MLP performance comparison with PyTorch is in progress.
+- Benchmark results require repeated trials for greater reliability.
 
-## Technologies
+---
+
+## 15. Technologies
 
 - Python
 - Graphviz
-- PyTorch (reference gradient comparison)
+- unittest
+- PyTorch (reference comparison)
+- Git and GitHub
 
-## Acknowledgements
+---
 
-The foundational implementation is inspired by Andrej Karpathy's Neural Networks: Zero to Hero series and Micrograd project.
+## 16. Acknowledgements
+
+The foundational implementation is inspired by Andrej
+Karpathy's Neural Networks: Zero to Hero series and Micrograd.
 
 - https://karpathy.ai/zero-to-hero.html
 - https://github.com/karpathy/micrograd
 
-## Author
+The project extends this learning exercise with numerical
+gradient verification, automated testing, numerical stability
+improvements and performance benchmarking.
 
-Marupaka Anusha
+---
+
+## 17. Author
+
+**Marupaka Anusha**
 
 B.Tech — Computer Science and Engineering (AI & ML)
 
-Exploring deep learning, large language models and AI research engineering.
+Interests:
 
-## Project Status
+- Artificial Intelligence
+- Deep Learning
+- Large Language Models
+- Automatic Differentiation
+- AI Research Engineering
 
-Under active development.
+---
+
+## 18. Project Status
+
+**Active Development**
+
+Current milestone: Extended PyTorch verification and
+performance comparison.
+
+Next project: Tensor-Based Deep Learning Framework from Scratch.
