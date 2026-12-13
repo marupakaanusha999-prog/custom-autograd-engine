@@ -137,3 +137,75 @@ class TestAutogard(unittest.TestCase):
           y = Value(3.0,label = 'y')
           with self.assertRaises(ValueError):
               x**y
+    def test_tanh_large_positive(self):
+          x = Value(1000.0,label = 'x')
+          y = x.tanh()
+          y.backward()
+          self.assertAlmostEqual(y.data,1.0)
+          self.assertAlmostEqual(x.data,1000.0)
+          self.assertAlmostEqual(y.grad,1.0)
+          self.assertAlmostEqual(x.grad,0.0)
+    def test_tanh_large_negative(self):
+          x = Value(-1000.0,label = 'x')
+          y = x.tanh()
+          y.backward()
+          self.assertAlmostEqual(y.data,-1.0)
+          self.assertAlmostEqual(x.data,-1000.0)
+          self.assertAlmostEqual(y.grad,1.0)
+          self.assertAlmostEqual(x.grad,0.0)
+    def test_tanh_zero(self):
+            x = Value(0.0,label = 'x')
+            y = x.tanh()
+            y.backward()
+            self.assertAlmostEqual(y.data,0.0)
+            self.assertAlmostEqual(x.data,0.0)
+            self.assertAlmostEqual(y.grad,1.0)
+            self.assertAlmostEqual(x.grad,1.0)
+    def test_tanh_small_input(self):
+                x = Value(0.00001,label = 'x')
+                y = x.tanh()
+                y.backward()
+                self.assertAlmostEqual(y.data,0.000009999999666666667)
+                self.assertAlmostEqual(x.data,0.00001)
+                self.assertAlmostEqual(y.grad,0.999999999999)
+                self.assertAlmostEqual(x.grad,1.0)
+    def test_tanh_small_input(self):
+                  x = Value(0.00001,label = 'x')
+                  y = x.tanh()
+                  y.backward()
+                  self.assertAlmostEqual(y.data,0.000009999999666666667)
+                  self.assertAlmostEqual(x.data,0.00001)
+                  self.assertAlmostEqual(y.grad,0.999999999999)
+                  self.assertAlmostEqual(x.grad,1.0)
+    def test_relu_zero(self):
+          x = Value(0.0,label = 'x')
+          y = x.reLU()
+          y.backward()
+          self.assertAlmostEqual(y.data,0.0)
+          self.assertAlmostEqual(x.data,0.0)          
+          self.assertAlmostEqual(y.grad,1.0)
+          self.assertAlmostEqual(x.grad,0.0)
+    def test_relu_positive(self):
+          x = Value(5.0,label = 'x')
+          y = x.reLU()
+          y.backward()
+          self.assertAlmostEqual(y.data,5.0)
+          self.assertAlmostEqual(x.data,5.0)          
+          self.assertAlmostEqual(y.grad,1.0)
+          self.assertAlmostEqual(x.grad,1.0)
+    def test_repeated_backward(self):
+          x = Value(2.0,label = 'x')
+          y = x*x
+          z = y+2
+          z.backward()
+          z.backward()  # Call backward again to test gradient accumulation
+          self.assertAlmostEqual(y.data,4.0)
+          self.assertAlmostEqual(x.data,2.0)          
+          self.assertAlmostEqual(y.grad,1.0)
+          self.assertAlmostEqual(x.grad,8.0)
+          self.assertAlmostEqual(z.data,6.0)
+          self.assertAlmostEqual(z.grad,1.0)
+          
+          
+              
+    

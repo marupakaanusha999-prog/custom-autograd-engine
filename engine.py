@@ -80,7 +80,7 @@ class Value:
         
     def tanh(self):     
         a = self.data
-        t = (math.exp(2*a)-1)/(math.exp(2*a)+1)
+        t = math.tanh(a)
         out = Value(t,(self,),'tanh')
         
         def _backward():
@@ -103,6 +103,11 @@ class Value:
                     build_topo(child)
                 topo.append(v)
         build_topo(self)
+        # Reset intermediate gradients
+        for node in topo:
+            if node._prev:
+             node.grad = 0.0
+
         self.grad = 1.0
         for node in reversed(topo):
             node._backward()
