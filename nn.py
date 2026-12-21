@@ -34,10 +34,11 @@ class MLP:
     def parameters(self):
         return [p for layer in self.layers for p in layer.parameters()]
 #Example usage:
-from visualization import draw_dot
 
-x = [2.0,3.0,-1.0]
-n = MLP(3,[4,4,1])
-print(n(x))
-print(n.parameters())
-draw_dot(n(x)).render("mlp_graph", view=True)
+from visualization import draw_dot
+if __name__ == "__main__":
+    x = [2.0,3.0,-1.0]
+    n = MLP(3,[4,4,1])
+    print(n(x))
+    print(n.parameters())
+    draw_dot(n(x)).render("mlp_graph", view=True)
