@@ -534,3 +534,61 @@ Current milestone: Extended PyTorch verification and
 performance comparison.
 
 Next project: Tensor-Based Deep Learning Framework from Scratch.
+## Performance and Scalability Benchmarking
+
+The custom scalar autograd engine is benchmarked against PyTorch using five neural network architectures. Each benchmark uses 100 iterations and five repetitions, with median execution times reported.
+
+| Parameters | Custom Engine (ms) | PyTorch (ms) | PyTorch Speedup |
+|---:|---:|---:|---:|
+| 41 | 2.2674 | 0.4833 | 4.69x |
+| 113 | 6.2212 | 0.4715 | 13.19x |
+| 353 | 25.4856 | 0.4376 | 58.24x |
+| 1217 | 97.2120 | 0.4945 | 196.60x |
+| 4481 | 446.9566 | 0.4482 | 997.15x |
+
+### Key Findings
+
+- PyTorch scales more efficiently than the Python-based scalar engine.
+- Forward propagation accounts for most of the custom engine's execution time.
+- The results demonstrate the performance advantages of optimized tensor operations over individual Python scalar operations.
+
+Benchmark timings are hardware-dependent. The engines use different execution strategies and independently initialized parameters.
+
+## Custom Optimizers
+
+Implemented two optimizers from scratch without relying on PyTorch's optimization algorithms.
+
+### SGD (Stochastic Gradient Descent)
+
+- Gradient resetting.
+- Parameter updates using gradient descent.
+- Reusable optimizer interface.
+- Verified through MLP training.
+
+Training loss decreased from 5.921815 to 0.007406 by iteration 90, representing approximately 99.875% loss reduction on the training dataset.
+
+### Adam (Adaptive Moment Estimation)
+
+- First and second moment estimation.
+- Gradient history tracking.
+- Bias correction.
+- Adaptive parameter updates.
+- Numerical verification against PyTorch.
+
+### Adam Numerical Verification
+
+| Step | Custom Adam | PyTorch Adam | Absolute Error |
+|---:|---:|---:|---:|
+| 1 | -3.000999999997 | -3.000999999997 | 0.0 |
+| 2 | -3.001144520526 | -3.001144520526 | 0.0 |
+| 3 | -3.001693961282 | -3.001693961282 | 0.0 |
+
+All three tested parameter updates matched PyTorch exactly.
+
+## Future Improvements
+
+- Full-network Adam training verification.
+- SGD versus Adam convergence analysis.
+- Tensor-based automatic differentiation.
+- Computational graph memory optimization.
+- Expanded automated testing.
