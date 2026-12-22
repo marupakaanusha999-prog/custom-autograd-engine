@@ -14,7 +14,8 @@ Part of my **90 Days of AI Research Engineering Journey**.
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![Tests](https://img.shields.io/badge/Unit_Tests-24-blue)
 ![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
-
+![CI](https://github.com/marupakaanusha999-prog/custom-autograd-engine/actions/workflows/tests.yml/badge.svg)
+![Release](https://img.shields.io/github/v/release/marupakaanusha999-prog/custom-autograd-engine)
 ---
 
 ## 1. Project Objectives
