@@ -13,7 +13,7 @@ Part of my **90 Days of AI Research Engineering Journey**.
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![Tests](https://img.shields.io/badge/Unit_Tests-24-blue)
-![Status](https://img.shields.io/badge/Status-Active_Development-orange)
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen)
 
 ---
 
@@ -90,6 +90,21 @@ Part of my **90 Days of AI Research Engineering Journey**.
 - Average operation latency
 - Computational throughput
 - Training loss reduction
+- PyTorch performance comparison
+- Multiple-trial benchmarking
+- Median execution time analysis
+- Parameter scalability analysis
+
+### Custom Optimizers
+
+- Stochastic Gradient Descent (SGD)
+- Adaptive Moment Estimation (Adam)
+- First and second moment estimation
+- Bias correction
+- Adam numerical verification against PyTorch
+- MLP training using SGD and Adam
+- Optimizer convergence comparison
+- Reproducible experiments using fixed random seeds
 
 ---
 
@@ -117,6 +132,13 @@ custom-autograd-engine/
 ├── mlp_graph.svg
 ├── mlp_loss_graph.svg
 │
+├── optimizer.py
+├── benchmark_pytorch.py
+├── benchmark_scalability.py
+├── optimizer_comparison.py
+├── optimizer_comparison.png
+├── optimizer_results.csv
+|
 ├── .gitignore
 └── README.md
 ```
@@ -132,6 +154,12 @@ custom-autograd-engine/
 | compare_pytorch.py | Reference gradient comparison |
 | benchmark.py | Performance benchmarking |
 | train.py | Neural network training |
+| optimizer.py | Custom SGD and Adam optimizers |
+| benchmark_pytorch.py | PyTorch performance comparison |
+| benchmark_scalability.py | Parameter scalability analysis |
+| optimizer_comparison.py | Optimizer convergence comparison |
+| optimizer_comparison.png | Convergence visualization |
+| optimizer_results.csv | Experimental loss checkpoints |
 
 ---
 
@@ -210,7 +238,7 @@ Output Layer (1)
 | Output neurons | 1 |
 | Activation | Tanh |
 | Loss function | Sum of squared errors |
-| Optimizer | Gradient descent |
+| Optimizer | Gradient descent,SGD and Adam |
 | Benchmark learning rate | 0.05 |
 | Training iterations | 100 |
 
@@ -381,6 +409,11 @@ Clone the repository:
 git clone https://github.com/marupakaanusha999-prog/custom-autograd-engine.git
 cd custom-autograd-engine
 ```
+Install maatplotlib,pandas for plotting and showing data in table form
+
+```bash
+python -m pip install matplotlib pandas
+```
 
 Install Graphviz for visualization:
 
@@ -438,7 +471,23 @@ python benchmark.py
 ```bash
 python compare_pytorch.py
 ```
+### Run PyTorch Performance Benchmarking
 
+```bash
+python benchmark_pytorch.py
+```
+
+### Run Scalability Analysis
+
+```bash
+python benchmark_scalability.py
+```
+
+### Run Optimizer Comparison
+
+```bash
+python optimizer_comparison.py
+```
 ---
 
 ## 13. Development Roadmap
@@ -464,12 +513,34 @@ python compare_pytorch.py
 - [ ] Identical parameter transfer to PyTorch
 - [ ] Full MLP prediction comparison with PyTorch
 - [ ] Full MLP gradient comparison with PyTorch
-- [ ] PyTorch performance benchmarking
-- [ ] Multiple-trial performance analysis
-- [ ] Training loss visualization
-- [ ] Momentum optimizer
-- [ ] Adam optimizer
+- [x] PyTorch performance benchmarking
+- [x] Multiple-trial performance analysis
+- [x] Training loss visualization
+- [x] Custom SGD optimizer
+- [x] Custom Adam optimizer
+- [x] Parameter scalability analysis
+- [x] Adam numerical verification against PyTorch
+- [x] MLP training using Adam
+- [x] MLP training using SGD
+- [x] SGD versus Adam convergence analysis
+- [x] Identical parameter initialization for SGD and Adam
+- [x] Reproducible optimizer experiments
+- [x] Experimental results export
+
+
+### Future Research Extensions
+
+- [ ] Identical parameter transfer to PyTorch
+- [ ] Full MLP prediction comparison with PyTorch
+- [ ] Full MLP gradient comparison with PyTorch
+- [ ] Full-network optimizer parity with PyTorch
+- [ ] Standalone momentum optimizer
 - [ ] Tensor-based automatic differentiation
+- [ ] Vectorized neural network operations
+- [ ] Computational graph memory optimization
+- [ ] Multiple-seed optimizer comparison
+- [ ] Learning rate sensitivity analysis
+- [ ] Expanded automated testing
 
 ---
 
@@ -481,8 +552,11 @@ python compare_pytorch.py
 - Does not support vectorized or parallel computation.
 - Training experiments use a small four-sample dataset.
 - Generalization performance has not been evaluated.
-- Full MLP performance comparison with PyTorch is in progress.
-- Benchmark results require repeated trials for greater reliability.
+- PyTorch benchmarks compare scalar and batched tensor execution.
+- Benchmark models use independently initialized parameters.
+- Full MLP prediction and gradient parity with PyTorch remain future extensions.
+- Adam numerical verification covers a limited scalar update sequence.
+- Optimizer comparison uses a single random seed and learning rate.
 
 ---
 
@@ -493,6 +567,8 @@ python compare_pytorch.py
 - unittest
 - PyTorch (reference comparison)
 - Git and GitHub
+- Matplotlib
+- Pandas
 
 ---
 
@@ -528,12 +604,17 @@ Interests:
 
 ## 18. Project Status
 
-**Active Development**
+**Completed — Project 1 of the 90-Day AI Research Engineering Journey**
 
-Current milestone: Extended PyTorch verification and
-performance comparison.
+The planned implementation, numerical verification,
+performance benchmarking, scalability analysis and
+optimizer convergence experiments are complete.
 
-Next project: Tensor-Based Deep Learning Framework from Scratch.
+Future research extensions remain open.
+
+Next project: GPT Language Model from Scratch.
+
+
 ## Performance and Scalability Benchmarking
 
 The custom scalar autograd engine is benchmarked against PyTorch using five neural network architectures. Each benchmark uses 100 iterations and five repetitions, with median execution times reported.
@@ -585,10 +666,48 @@ Training loss decreased from 5.921815 to 0.007406 by iteration 90, representing 
 
 All three tested parameter updates matched PyTorch exactly.
 
+## SGD vs Adam Convergence Analysis
+
+Both custom optimizers were evaluated using identical
+initial parameters, architecture, dataset and training budget.
+
+### Experimental Configuration
+
+| Configuration | Value |
+|---|---|
+| Architecture | 3 → 4 → 4 → 1 |
+| Trainable parameters | 41 |
+| Training samples | 4 |
+| Epochs | 100 |
+| Learning rate | 0.01 |
+| Loss function | Sum of squared errors |
+| Random seed | 42 |
+| Initial parameters | Identical |
+
+### Convergence Visualization
+
+![SGD vs Adam Convergence](optimizer_comparison.png)
+
+### Key Findings
+
+- Both optimizers successfully reduced training loss.
+- Adam achieved faster convergence over part of the tested experiment.
+- Identical parameter initialization enabled a controlled comparison.
+- Fixed random initialization supports reproducibility.
+
+Results are specific to the tested configuration and do not
+establish universal superiority of either optimizer.
+
+Numerical results are available in optimizer_results.csv.
+
 ## Future Improvements
 
-- Full-network Adam training verification.
-- SGD versus Adam convergence analysis.
+- Full MLP prediction and gradient parity with PyTorch.
+- Full-network optimizer parity with PyTorch.
+- Standalone momentum optimizer.
 - Tensor-based automatic differentiation.
+- Vectorized computation.
 - Computational graph memory optimization.
+- Multiple-seed optimizer comparison.
+- Learning rate sensitivity analysis.
 - Expanded automated testing.

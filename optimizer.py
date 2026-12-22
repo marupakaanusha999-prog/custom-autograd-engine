@@ -89,3 +89,24 @@ for i in range(len(l)):
   print(o.m)
   print(o.v)
 o.zero_grad()
+
+#MLP
+
+from nn import MLP
+x = [[2.0, 3.0, -1.0], [3.0, -1.0, 0.5], [0.5, 1.0, 1.0], [1.0, 1.0, -1.0]]
+y = [1.0, -1.0, -1.0, 1.0]
+n = MLP(3,[4,4,1])
+o = Adam(n.parameters(),lr = 0.01,beta1 = 0.9,beta2 = 0.999)
+l = []
+Epochs = 100
+for i in range(Epochs):
+  yp = [n(xs) for xs in x]
+  loss = sum((yps-ys)**2 for yps,ys in zip(yp,y))
+  l.append(loss.data)
+  o.zero_grad()
+  loss.backward()
+  o.step()
+  if i%10 == 0:
+    print(i,loss.data)
+  
+  
